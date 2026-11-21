@@ -1,0 +1,35 @@
+name: build c                  # Workflow 的名称，显示在 GitHub Actions 页面上
+
+on:
+  workflow_dispatch:
+    inputs:
+
+      release:
+        description: '是否发布'
+        required: true
+        type: boolean           # 参数类型：boolean（勾选框）
+        default: false
+
+jobs:
+  build:
+    name: build c
+    runs-on: windows-latest
+    steps:
+      - name: pull
+        uses: actions/checkout@v4
+      
+      - name: Compile
+        run: gcc -c main.c -o main.o -Os -m32
+    
+      - name: Link
+        run: gcc main.o -o EasyPick.exe -static-libgcc -mwindows -m32 -s
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: EasyPick-32bit
+          path: EasyPick.exe
+          if-no-files-found: error
+          retention-days: 5
+          # compression-level: 6   # 默认压缩等级
+          # overwrite: true        # 如果同名则覆盖
