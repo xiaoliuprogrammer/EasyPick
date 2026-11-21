@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: pull
         uses: actions/checkout@v4
+
+      - name: Set up MinGW
+        uses: egor-tensin/setup-mingw@v3
       
       - name: Compile
         run: gcc -c main.c -o main.o -Os -m32
