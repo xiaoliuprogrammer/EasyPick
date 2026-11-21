@@ -5,19 +5,20 @@
 #include <commctrl.h>
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+int GetItems(char items[1024][64],int *count); 
 
 
 int g_TextSize = 24;
 HWND hBtn;
 HWND hTrackBar;
 
-LPCSTR g_text = "µã»÷°´Å¥³éÈ¡";
+LPCSTR g_text = "ç‚¹å‡»æŒ‰é’®æŠ½å–";
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR pCmdLine, int nCmdShow)
 {
 	time_t t;
 	srand((unsigned)time(&t));
-    // ×¢²á´°¿ÚÀà 
+    // æ³¨å†Œçª—å£ç±» 
     const char CLASS_NAME[]  = "EasyPick";
     
     WNDCLASS wc = { };
@@ -28,26 +29,26 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR pCmdLine,
 
     RegisterClass(&wc);
 
-    // ´´½¨´°¿Ú
+    // åˆ›å»ºçª—å£
 
     HWND hwnd = CreateWindowExA(
-        0,                              // ´°¿ÚÀ©Õ¹ÑùÊ½
-        CLASS_NAME,                     // ´°¿ÚÀà 
-        "³éÈ¡Æ÷",    // ´°¿ÚÎÄ×Ö 
-        WS_OVERLAPPEDWINDOW,            // ´°¿ÚÑùÊ½
+        0,                              // çª—å£æ‰©å±•æ ·å¼
+        CLASS_NAME,                     // çª—å£ç±» 
+        "æŠ½å–å™¨",    // çª—å£æ–‡å­— 
+        WS_OVERLAPPEDWINDOW,            // çª—å£æ ·å¼
 
-        // ´°¿ÚÎ»ÖÃ´óĞ¡ 
+        // çª—å£ä½ç½®å¤§å° 
         CW_USEDEFAULT, CW_USEDEFAULT, 300, 350,
 
-        NULL,       // ×Ó´°¿Ú    
-        NULL,       // ²Ëµ¥
-        hInstance,  // ÊµÀı¾ä±ú
+        NULL,       // å­çª—å£    
+        NULL,       // èœå•
+        hInstance,  // å®ä¾‹å¥æŸ„
         NULL        // Additional application data
         );
         
     hBtn = CreateWindowA(
     	"BUTTON",  // Predefined class; Unicode assumed 
-    	"¿ªÊ¼³éÈ¡",      // Button text 
+    	"å¼€å§‹æŠ½å–",      // Button text 
     	WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,  // Styles 
     	10,         // x position 
     	10,         // y position 
@@ -116,13 +117,13 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				GB2312_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
 				DEFAULT_PITCH | FF_SWISS, "SimSun"
 				);
-			HFONT hFontOriginal = (HFONT)SelectObject(hdc, hFont); // Ñ¡ÔñhFont£»·µ»ØÖµhFontOriginalÊÇËùÌæ»»¶ÔÏóµÄ¾ä±ú
+			HFONT hFontOriginal = (HFONT)SelectObject(hdc, hFont); // é€‰æ‹©hFontï¼›è¿”å›å€¼hFontOriginalæ˜¯æ‰€æ›¿æ¢å¯¹è±¡çš„å¥æŸ„
 			//SetTextAlign(hdc, TA_LEFT|TA_TOP);
 
     		RECT rcClient;
     		GetClientRect(hwnd, &rcClient);
     		DrawTextA(
-				hdc, "Ëæ»ú³éÈ¡Æ÷", -1, &rcClient,
+				hdc, "éšæœºæŠ½å–å™¨", -1, &rcClient,
             	DT_CENTER | DT_TOP | DT_SINGLELINE);
             
             rcClient.top = rcClient.top + 125;
@@ -158,7 +159,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 	    		char items[1024][64];
 				int count = 0;
-				int i;
 				
 	    		GetItems(items, &count);
 	    		if(items == NULL){MessageBoxA(hwnd,"items == NULL",NULL,MB_OK);}
