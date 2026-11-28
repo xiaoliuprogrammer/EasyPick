@@ -26,13 +26,15 @@ jobs:
             mingw-w64-i686-gcc
           update: true
       
-      - name: Compile
+      - name: Assembly
         shell: msys2 {0}
-        run: gcc -c main.c -o main.o -Os -m32
+        run: |
+          gcc -c main.c -o main.o -Os -m32
+          windres -i resource.rc -o resource.o
     
       - name: Link
         shell: msys2 {0}
-        run: gcc main.o -o EasyPick.exe -static-libgcc -mwindows -m32 -s
+        run: gcc main.o resource.o -o EasyPick.exe -static-libgcc -mwindows -m32 -s
 
       - name: Check File Info
         shell: msys2 {0}
