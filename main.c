@@ -3,9 +3,11 @@
 #include <stdlib.h>
 #include <time.h>
 #include <commctrl.h>
+#define ITEM_LENGTH_MAX 32
+#define ITEM_COUNT_MAX 1024
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-int GetItems(char items[1024][64],int *count); 
+int GetItems(HWND hwnd, char (*items)[32], int *count); 
 
 
 int g_TextSize = 24;
@@ -157,12 +159,12 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     	{
     		if(HIWORD(wParam) == BN_CLICKED)
 			{
-	    		char items[1024][64];
+	    		char items[ITEM_COUNT_MAX][ITEM_LENGTH_MAX];
 				int count = 0;
 				
-	    		GetItems(items, &count);
-	    		if(items == NULL){MessageBoxA(hwnd,"items == NULL",NULL,MB_OK);}
-	    		if(count == 0){MessageBoxA(hwnd,"count == 0",NULL,MB_OK);}
+	    		int getitems = GetItems(hwnd, &items[0], &count);
+	    		if(getitems){return 0;}
+	    		if(count == 0){MessageBoxA(hwnd,"请在程序目录下的item.txt文件里面写入抽取的条目。",NULL,MB_OK);}
 	    		int n = rand() % (count+1); 
 	    		g_text = items[n];
 	    		InvalidateRect(hwnd, NULL, TRUE);
@@ -177,17 +179,46 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     return DefWindowProcA(hwnd, uMsg, wParam, lParam);
 }
 
-int GetItems(char items[1024][64],int *count){
+
+/* Get Items for pick.
+ * return:
+ * 0 run normally
+ * 1 items file open failed but created one success 
+ * 2 items file open failed and failed to create
+ *
+ *  count start from 0, if file end with no enter, real lines is (count+2), and the array max is items[(count+2)-1], so the random number is (count+1)
+ */ 
+int GetItems(HWND hwnd, char (*items)[32], int *count){
 	int buf;
 	FILE *file = fopen("items.txt", "r");
+	if(!file){
+
+		FILE *createFile = fopen("items.txt", "w");
+		if(!createFile){
+			MessageBoxA(hwnd,"请在程序目录下新建一个item.txt文件，并写入抽取的条目。",NULL,MB_OK);
+			return 2;
+		}
+		
+		fclose(createFile);
+		MessageBoxA(hwnd,"请在程序目录下的item.txt文件里面写入抽取的条目。",NULL,MB_OK);
+		return 1;
+	}
 	int lines = 0;
 	int columns = 0;
 	for(;;){
 		buf = fgetc(file);
-		if(buf == EOF){
+		if(buf == EOF && columns == 0){ // 当最后一行是空行时，line--避免随机数产生的下标对应的数组未初始化导致打印乱码 
+			lines--;
 			break;
 		}
-		else if(buf == '\n'){
+		else if(buf == EOF){
+			break;
+		}
+		else if(buf == '\n' && columns == 0){ // 避免空行 
+			continue;
+		}
+		else if(buf == '\n' || columns >= ITEM_LENGTH_MAX - 1 || lines >= ITEM_COUNT_MAX){
+			items[lines][columns] = '\0';
 			lines++;
 			columns = 0;
 			continue;
