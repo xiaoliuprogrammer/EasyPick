@@ -189,7 +189,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
  *  count start from 0, if file end with no enter, real lines is (count+2), and the array max is items[(count+2)-1], so the random number is (count+1)
  */ 
 int GetItems(HWND hwnd, char (*items)[32], int *count){
-	int buf;
 	FILE *file = fopen("items.txt", "r");
 	if(!file){
 
@@ -206,6 +205,8 @@ int GetItems(HWND hwnd, char (*items)[32], int *count){
 	int lines = 0;
 	int columns = 0;
 	for(;;){
+
+	        int buf;
 		buf = fgetc(file);
 		if(buf == EOF && columns == 0){ // 当最后一行是空行时，line--避免随机数产生的下标对应的数组未初始化导致打印乱码 
 			lines--;
